@@ -193,7 +193,7 @@ function ProductInfo({ p, reviews }) {
           <Accordion title={t("description")}>
             {description ? <RichText text={description} /> : <p>—</p>}
           </Accordion>
-          <Accordion title={t("notes")}>
+          <Accordion title={p.category === "bundle" ? t("inside") : t("notes")}>
             {notes ? <RichText text={notes} /> : <p>—</p>}
           </Accordion>
           <Accordion title={t("performance")}>
