@@ -264,7 +264,7 @@ export default function Dashboard({ onLogout }) {
     <div className="app">
       <header className="topbar">
         <div className="topbar__brand">
-          <img src="/assets/logo.svg" alt="" className="topbar__logo" />
+          <img src="/assets/logo.webp" alt="" className="topbar__logo" />
           <span>لوحة التحكم</span>
         </div>
         <span className={`mode-badge${live ? " is-live" : ""}`}>{live ? "متصل بـ Supabase" : "وضع محلي"}</span>

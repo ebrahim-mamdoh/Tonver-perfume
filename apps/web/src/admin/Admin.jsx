@@ -42,7 +42,7 @@ function Login({ onDone, initialError }) {
   return (
     <section className="login">
       <form className="login__card" onSubmit={submit}>
-        <img src="/assets/logo.svg" alt="" className="login__logo" />
+        <img src="/assets/logo.webp" alt="" className="login__logo" />
         <h1>تسجيل دخول الأدمن</h1>
         <label className="a-field">
           <span>البريد الإلكتروني</span>

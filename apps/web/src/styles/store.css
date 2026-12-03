@@ -108,7 +108,7 @@ p { margin: 0; }
 }
 .header__heading-link { grid-area: heading; justify-self: center; padding: 0.75rem; }
 @media (min-width: 990px) { .header__heading-link { justify-self: start; margin-left: -0.75rem; } }
-.header__heading-logo { width: 9rem; height: auto; }
+.header__heading-logo { width: 8rem; height: auto; display: block; }
 
 .header__icon--menu { grid-area: left-icons; justify-self: start; }
 @media (min-width: 990px) { .header__icon.header__icon--menu { display: none; } }

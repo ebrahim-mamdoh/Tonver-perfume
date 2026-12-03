@@ -73,7 +73,7 @@ code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 4px; font-s
   width: min(380px, 100%); background: #fff; border-radius: 14px; padding: 32px;
   animation: rise .5s var(--ease);
 }
-.login__logo { width: 70px; margin: 0 auto 14px; filter: invert(1); }
+.login__logo { width: 120px; margin: 0 auto 14px; border-radius: 10px; }
 .login h1 { font-weight: 700; font-size: 20px; text-align: center; margin: 0 0 22px; }
 
 /* ---------- Topbar ---------- */
@@ -83,7 +83,7 @@ code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 4px; font-s
   padding: 12px 24px; background: #121212; color: #fff;
 }
 .topbar__brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-.topbar__logo { width: 54px; }
+.topbar__logo { width: 58px; border-radius: 6px; }
 .topbar__actions { margin-inline-start: auto; display: flex; gap: 8px; }
 .topbar .btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
 .topbar .btn--ghost:hover { border-color: #fff; }
