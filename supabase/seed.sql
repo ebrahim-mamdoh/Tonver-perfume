@@ -1,0 +1,20 @@
+-- OPTIONAL: demo products (run after schema.sql). Skip if you will add your own.
+insert into public.products (name_en, name_ar, price, compare_price, image, sold_out, published, category, position, best_rank) values
+  ('Royal Oud', 'رويال عود', 1300, null, '/assets/products/product-1.svg', false, true, 'him', 0, 1),
+  ('Midnight Rose', 'ميدنايت روز', 1400, null, '/assets/products/product-2.svg', false, true, 'her', 1, 2),
+  ('Coffee Noir', 'كوفي نوار', 1400, null, '/assets/products/product-3.svg', false, true, 'unisex', 2, 3),
+  ('Lavender Mist', 'لافندر ميست', 800, 1000, '/assets/products/product-4.svg', false, true, 'her', 3, 6),
+  ('Empire 7', 'إمباير ٧', 1300, null, '/assets/products/product-5.svg', true, true, 'him', 4, 4),
+  ('Night Velvet', 'نايت فيلفت', 1100, null, '/assets/products/product-6.svg', false, true, 'him', 5, 5),
+  ('Vanilla Silk', 'فانيلا سيلك', 1100, null, '/assets/products/product-7.svg', false, true, 'her', 6, 7),
+  ('Iris Dream', 'آيريس دريم', 1100, null, '/assets/products/product-8.svg', false, true, 'her', 7, 9),
+  ('Amber Whiskey', 'أمبر ويسكي', 900, null, '/assets/products/product-9.svg', false, true, 'him', 8, 8),
+  ('Spiced Amber', 'سبايسد أمبر', 1000, null, '/assets/products/product-10.svg', false, true, 'unisex', 9, 10),
+  ('Golden Luxe', 'جولدن لوكس', 850, null, '/assets/products/product-11.svg', false, true, 'unisex', 10, 11),
+  ('Cherry Smoke', 'تشيري سموك', 900, null, '/assets/products/product-12.svg', false, true, 'unisex', 11, 12),
+  ('Caramel Toffee', 'كراميل توفي', 750, null, '/assets/products/product-13.svg', false, true, 'her', 12, 13),
+  ('Blossom Vanilla', 'بلوسوم فانيلا', 600, null, '/assets/products/product-14.svg', false, true, 'her', 13, 14),
+  ('Warm Cashmere', 'وارم كشمير', 600, null, '/assets/products/product-15.svg', true, true, 'him', 14, 15),
+  ('Floral Bloom', 'فلورال بلوم', 450, null, '/assets/products/product-16.svg', true, true, 'her', 15, 16),
+  ('Ocean Breeze', 'أوشن بريز', 700, null, '/assets/products/product-4.svg', false, true, 'him', 16, 17),
+  ('Discovery Bundle', 'باكدج الاكتشاف', 2500, 3000, '/assets/products/product-1.svg', false, true, 'bundle', 17, 18);

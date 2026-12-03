@@ -1,0 +1,271 @@
+/* =========================================================
+   DATA LAYER — one API used by both the store and the admin.
+   Local mode  : localStorage (no setup, this browser only)
+   Supabase    : set VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
+   ---------------------------------------------------------
+   Product shape used across the app:
+   {
+     id, name: { en, ar }, price, comparePrice, image, image2,
+     soldOut, published, category, position, best, date
+   }
+   ========================================================= */
+import { SUPABASE as cfg } from "../config";
+import { DEMO_PRODUCTS } from "./demoProducts";
+
+const LS_KEY = "store_products_v2";
+const isSupabase = Boolean(cfg.url && cfg.anonKey);
+let clientPromise = null;
+
+/* ---------- helpers ---------- */
+function normalize(p, i = 0) {
+  return {
+    id: p.id ?? null,
+    name: { en: p.name?.en || "", ar: p.name?.ar || "" },
+    price: Number(p.price) || 0,
+    comparePrice: p.comparePrice != null && p.comparePrice !== "" ? Number(p.comparePrice) : null,
+    image: p.image || "",
+    image2: p.image2 || "",
+    soldOut: Boolean(p.soldOut),
+    published: p.published !== false,
+    category: p.category || "",
+    position: p.position ?? i,
+    best: Number(p.best) || 0,
+    date: p.date || new Date().toISOString(),
+  };
+}
+
+const toRow = (p) => ({
+  name_en: p.name.en,
+  name_ar: p.name.ar || null,
+  price: p.price,
+  compare_price: p.comparePrice,
+  image: p.image || null,
+  image2: p.image2 || null,
+  sold_out: p.soldOut,
+  published: p.published,
+  category: p.category || null,
+  position: p.position,
+  best_rank: p.best,
+});
+
+const fromRow = (r) =>
+  normalize({
+    id: r.id,
+    name: { en: r.name_en, ar: r.name_ar },
+    price: r.price,
+    comparePrice: r.compare_price,
+    image: r.image,
+    image2: r.image2,
+    soldOut: r.sold_out,
+    published: r.published,
+    category: r.category,
+    position: r.position,
+    best: r.best_rank,
+    date: r.created_at,
+  });
+
+/* Supabase client is loaded only when configured (keeps the bundle small) */
+function sb() {
+  if (!clientPromise) {
+    clientPromise = import("@supabase/supabase-js").then(({ createClient }) =>
+      createClient(cfg.url, cfg.anonKey)
+    );
+  }
+  return clientPromise;
+}
+
+function check({ data, error }) {
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/* Resize an image file to max 1200px and return a Blob (webp) */
+function resizeImage(file, max = 1200, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    if (file.type === "image/svg+xml") return resolve(file);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error("Image conversion failed"))), "image/webp", quality);
+    };
+    img.onerror = () => reject(new Error("Invalid image file"));
+    img.src = url;
+  });
+}
+
+const blobToDataURL = (blob) =>
+  new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+
+const dataURLToBlob = async (dataUrl) => (await fetch(dataUrl)).blob();
+
+/* ---------- LOCAL adapter ---------- */
+const local = {
+  read() {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      try {
+        return JSON.parse(raw).map(normalize);
+      } catch {
+        /* fall through to seed */
+      }
+    }
+    const seed = DEMO_PRODUCTS.map((p, i) => ({ ...normalize(p, i), id: i + 1 }));
+    local.write(seed);
+    return seed;
+  },
+  write(list) {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(list));
+    } catch {
+      throw new Error("Browser storage is full — use smaller images or connect Supabase.");
+    }
+  },
+  nextId(list) {
+    return list.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+  },
+};
+
+/* ---------- PUBLIC API ---------- */
+export const DB = {
+  mode: isSupabase ? "supabase" : "local",
+
+  /* Products sorted by position. Store: published only. Admin: includeHidden. */
+  async listProducts({ includeHidden = false } = {}) {
+    let list;
+    if (isSupabase) {
+      const c = await sb();
+      let q = c.from(cfg.table).select("*").order("position", { ascending: true }).order("id");
+      if (!includeHidden) q = q.eq("published", true);
+      list = check(await q).map(fromRow);
+    } else {
+      list = local.read();
+      if (!includeHidden) list = list.filter((p) => p.published);
+    }
+    return list.sort((a, b) => a.position - b.position);
+  },
+
+  /* Create (no id) or update (with id). Returns the saved product. */
+  async saveProduct(input) {
+    const p = normalize(input);
+    if (isSupabase) {
+      const c = await sb();
+      if (p.id) {
+        return fromRow(check(await c.from(cfg.table).update(toRow(p)).eq("id", p.id).select().single()));
+      }
+      return fromRow(check(await c.from(cfg.table).insert(toRow(p)).select().single()));
+    }
+    const list = local.read();
+    if (p.id) {
+      const i = list.findIndex((x) => String(x.id) === String(p.id));
+      if (i === -1) throw new Error("Product not found");
+      p.date = list[i].date;
+      list[i] = p;
+    } else {
+      p.id = local.nextId(list);
+      p.date = new Date().toISOString();
+      list.push(p);
+    }
+    local.write(list);
+    return p;
+  },
+
+  async deleteProduct(id) {
+    if (isSupabase) {
+      const c = await sb();
+      check(await c.from(cfg.table).delete().eq("id", id));
+      return;
+    }
+    local.write(local.read().filter((p) => String(p.id) !== String(id)));
+  },
+
+  /* Save display order: ids in the new order */
+  async reorder(ids) {
+    if (isSupabase) {
+      const c = await sb();
+      const results = await Promise.all(ids.map((id, i) => c.from(cfg.table).update({ position: i }).eq("id", id)));
+      results.forEach(check);
+      return;
+    }
+    const list = local.read();
+    ids.forEach((id, i) => {
+      const p = list.find((x) => String(x.id) === String(id));
+      if (p) p.position = i;
+    });
+    local.write(list);
+  },
+
+  /* Upload an image file → URL usable in <img src> */
+  async uploadImage(file) {
+    const blob = await resizeImage(file);
+    if (isSupabase) {
+      const c = await sb();
+      const ext = blob.type === "image/svg+xml" ? "svg" : "webp";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      check(await c.storage.from(cfg.bucket).upload(path, blob, { contentType: blob.type, upsert: false }));
+      return c.storage.from(cfg.bucket).getPublicUrl(path).data.publicUrl;
+    }
+    return blobToDataURL(blob); // stored inline in local mode
+  },
+
+  /* Import a list (e.g. exported JSON). replace=true deletes existing first. */
+  async importProducts(items, { replace = false } = {}) {
+    const list = items.map((p, i) => normalize(p, i));
+    if (isSupabase) {
+      const c = await sb();
+      if (replace) check(await c.from(cfg.table).delete().neq("id", -1));
+      for (const p of list) {
+        // move inline images (from local-mode exports) to Supabase Storage
+        for (const key of ["image", "image2"]) {
+          if (p[key] && p[key].startsWith("data:")) {
+            const blob = await dataURLToBlob(p[key]);
+            p[key] = await DB.uploadImage(new File([blob], "img", { type: blob.type }));
+          }
+        }
+        p.id = null;
+        await DB.saveProduct(p);
+      }
+      return;
+    }
+    const current = replace ? [] : local.read();
+    let id = local.nextId(current);
+    const offset = current.length;
+    list.forEach((p, i) => {
+      p.id = id++;
+      p.position = offset + i;
+    });
+    local.write(current.concat(list));
+  },
+
+  resetDemo() {
+    localStorage.removeItem(LS_KEY);
+    local.read();
+  },
+
+  /* ---------- auth (Supabase mode only) ---------- */
+  async getUser() {
+    if (!isSupabase) return { email: "local" };
+    const c = await sb();
+    const { data } = await c.auth.getSession();
+    return data.session ? data.session.user : null;
+  },
+  async signIn(email, password) {
+    const c = await sb();
+    check(await c.auth.signInWithPassword({ email, password }));
+  },
+  async signOut() {
+    if (!isSupabase) return;
+    const c = await sb();
+    await c.auth.signOut();
+  },
+};

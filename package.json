@@ -1,0 +1,13 @@
+{
+  "name": "jonver-perfume",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @jonver/web",
+    "build": "npm run build -w @jonver/web",
+    "preview": "npm run preview -w @jonver/web"
+  }
+}
