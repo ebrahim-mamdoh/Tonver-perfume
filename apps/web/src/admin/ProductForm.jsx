@@ -5,7 +5,7 @@ import { useBodyLock, useEscape } from "../lib/hooks";
 import { friendlyError, Icon, money } from "./utils";
 
 /* ---------------- Image dropzone ---------------- */
-function Dropzone({ label, value, onChange, toast }) {
+export function Dropzone({ label, value, onChange, toast }) {
   const fileRef = useRef(null);
   const [over, setOver] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -125,6 +125,32 @@ function Preview({ form }) {
 }
 
 /* ---------------- Form drawer ---------------- */
+/* Product-page texts: [key, label, multiline, placeholder] */
+const TEXTS = [
+  ["tagline", "سطر صغير فوق الاسم", false, "LONG LASTING & HIGHLY CONCENTRATED"],
+  ["inspired", "Inspired by", false, "Inspired by …"],
+  ["description", "الوصف", true, ""],
+  ["notes", "النوتات", true, "Top: …\nHeart: …\nBase: …"],
+  ["performance", "الأداء (الثبات والفوحان)", true, ""],
+];
+
+function BiText({ label, multiline, placeholder, value, onChange }) {
+  const Tag = multiline ? "textarea" : "input";
+  const extra = multiline ? { rows: 4 } : { type: "text" };
+  return (
+    <div className="grid-2">
+      <label className="a-field">
+        <span>{label} (إنجليزي)</span>
+        <Tag {...extra} dir="ltr" placeholder={placeholder} value={value.en} onChange={(e) => onChange({ ...value, en: e.target.value })} />
+      </label>
+      <label className="a-field">
+        <span>{label} (عربي)</span>
+        <Tag {...extra} value={value.ar} onChange={(e) => onChange({ ...value, ar: e.target.value })} />
+      </label>
+    </div>
+  );
+}
+
 const toForm = (p) => ({
   nameEn: p?.name.en ?? "",
   nameAr: p?.name.ar ?? "",
@@ -136,6 +162,8 @@ const toForm = (p) => ({
   image2: p?.image2 ?? "",
   published: p ? p.published : true,
   soldOut: p ? p.soldOut : false,
+  size: p?.size ?? "100ml",
+  ...Object.fromEntries(TEXTS.map(([k]) => [k, { en: p?.[k]?.en ?? "", ar: p?.[k]?.ar ?? "" }])),
 });
 
 export default function ProductForm({ product, nextPosition, toast, onClose, onSaved, onDelete }) {
@@ -179,6 +207,8 @@ export default function ProductForm({ product, nextPosition, toast, onClose, onS
         image: form.image,
         image2: form.image2,
         position: product ? product.position : nextPosition,
+        size: form.size.trim(),
+        ...Object.fromEntries(TEXTS.map(([k]) => [k, { en: form[k].en.trim(), ar: form[k].ar.trim() }])),
       });
       onSaved(!product);
     } catch (err) {
@@ -240,6 +270,16 @@ export default function ProductForm({ product, nextPosition, toast, onClose, onS
             <Dropzone label="الصورة الأساسية *" value={form.image} onChange={set("image")} toast={toast} />
             <Dropzone label={<>صورة الهوفر <small>(اختياري)</small></>} value={form.image2} onChange={set("image2")} toast={toast} />
           </div>
+
+          <label className="a-field">
+            <span>الحجم</span>
+            <input type="text" dir="ltr" placeholder="100ml" value={form.size} onChange={set("size")} />
+          </label>
+
+          <h3 className="a-section-title">صفحة المنتج</h3>
+          {TEXTS.map(([k, label, multiline, ph]) => (
+            <BiText key={k} label={label} multiline={multiline} placeholder={ph} value={form[k]} onChange={set(k)} />
+          ))}
 
           <div className="toggles">
             <label className="switch">

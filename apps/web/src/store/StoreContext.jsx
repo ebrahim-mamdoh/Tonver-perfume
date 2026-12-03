@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DB } from "../lib/data";
+import { mergeContent } from "../lib/siteContent";
 
 const StoreContext = createContext(null);
 
@@ -28,6 +29,18 @@ export function StoreProvider({ children }) {
         console.error(err);
         if (alive) setStatus("error");
       });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  /* Site content (banners, announcement, social links, pages) */
+  const [content, setContent] = useState(() => mergeContent(null));
+  useEffect(() => {
+    let alive = true;
+    DB.getContent()
+      .then((c) => alive && setContent(c))
+      .catch((err) => console.error(err));
     return () => {
       alive = false;
     };
@@ -69,6 +82,7 @@ export function StoreProvider({ children }) {
   const value = {
     products,
     status,
+    content,
     lines,
     count,
     total,

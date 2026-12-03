@@ -4,8 +4,7 @@ import { useLang } from "./LangContext";
 import { useStore } from "./StoreContext";
 import { useBodyLock, useEscape } from "../lib/hooks";
 import { NAV } from "./nav";
-import { STORE } from "../config";
-import { IconClose, IconInstagram, IconSearch, IconTrash } from "./Icons";
+import { IconClose, IconInstagram, IconSearch, IconTikTok, IconTrash } from "./Icons";
 
 /* ================= SEARCH ================= */
 export function SearchModal({ onClose }) {
@@ -54,13 +53,13 @@ export function SearchModal({ onClose }) {
                 <>
                   <h2 className="predictive-search__heading">{t("searchProducts")}</h2>
                   {results.map((p) => (
-                    <div key={p.id} className="predictive-search__item">
+                    <Link key={p.id} to={`/products/${p.id}`} className="predictive-search__item" onClick={onClose}>
                       <img src={p.image} alt="" />
                       <div>
                         <div className="predictive-search__item-name">{pname(p)}</div>
                         <div className="predictive-search__item-price">{fmt(p.price)}</div>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </>
               ) : (
@@ -80,6 +79,7 @@ export function SearchModal({ onClose }) {
 /* ================= MOBILE MENU ================= */
 export function MenuDrawer({ onClose }) {
   const { t, setLang } = useLang();
+  const { content } = useStore();
   useBodyLock(true);
   useEscape(onClose);
 
@@ -126,9 +126,12 @@ export function MenuDrawer({ onClose }) {
             <a href="#" onClick={chooseLang("en")}>English</a> · <a href="#" onClick={chooseLang("ar")}>العربية</a>
           </div>
           <ul className="list-social">
-            <li>
-              <a href={STORE.social.instagram} aria-label="Instagram"><IconInstagram /></a>
-            </li>
+            {content.social.instagram && (
+              <li><a href={content.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><IconInstagram /></a></li>
+            )}
+            {content.social.tiktok && (
+              <li><a href={content.social.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"><IconTikTok /></a></li>
+            )}
           </ul>
         </div>
       </div>
@@ -170,10 +173,10 @@ export function CartDrawer() {
                 {lines.map(({ id, qty, product: p }) => (
                   <li className="cart-item" key={id}>
                     <div className="cart-item__media">
-                      <img src={p.image} alt={pname(p)} />
+                      <Link to={`/products/${p.id}`} onClick={closeCart}><img src={p.image} alt={pname(p)} /></Link>
                     </div>
                     <div className="cart-item__details">
-                      <span className="cart-item__name">{pname(p)}</span>
+                      <Link to={`/products/${p.id}`} className="cart-item__name" onClick={closeCart}>{pname(p)}</Link>
                       <span className="cart-item__unit">{fmt(p.price)}</span>
                     </div>
                     <div className="cart-item__total">{fmt(p.price * qty)}</div>

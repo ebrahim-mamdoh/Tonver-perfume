@@ -20,5 +20,5 @@ Thumbs.db
 .idea/
 *.log
 
-# original product photos (optimized copies live in apps/web/public/assets/products/jonver)
+# original product photos (optimized copies live in apps/web/public/assets/products/tonver)
 apps/web/src/images/

@@ -8,12 +8,15 @@ import { STORE } from "../config";
 import { Caret, IconAccount, IconCart, IconMenu, IconSearch } from "./Icons";
 
 export function AnnouncementBar() {
-  const { t } = useLang();
+  const { lang } = useLang();
+  const { content } = useStore();
+  const text = content.announcement[lang] || content.announcement.en;
+  if (!text) return null;
   return (
     <div className="utility-bar">
       <div className="page-width">
-        <p className="announcement-bar__message" key={t("announcement")}>
-          {t("announcement")}
+        <p className="announcement-bar__message" key={text}>
+          {text}
         </p>
       </div>
     </div>

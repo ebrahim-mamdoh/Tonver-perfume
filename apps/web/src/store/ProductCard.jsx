@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useLang } from "./LangContext";
 import { useStore } from "./StoreContext";
 import { useReveal } from "../lib/hooks";
 import { IconSpinner } from "./Icons";
 
-export default function ProductCard({ product: p, index }) {
+export default function ProductCard({ product: p, index, hideQuickAdd = false }) {
   const { t, fmt, pname } = useLang();
   const { addToCart, openCart } = useStore();
   const reveal = useReveal();
@@ -44,7 +45,7 @@ export default function ProductCard({ product: p, index }) {
 
         <div className="card__information">
           <h3 className="card__heading">
-            <a href="#" onClick={(e) => e.preventDefault()}>{name}</a>
+            <Link to={`/products/${p.id}`}>{name}</Link>
           </h3>
 
           <div className={`price${p.soldOut ? " price--sold-out" : ""}${onSale ? " price--on-sale" : ""}`}>
@@ -63,7 +64,7 @@ export default function ProductCard({ product: p, index }) {
             )}
           </div>
 
-          <div className="quick-add">
+          {!hideQuickAdd && <div className="quick-add">
             <button
               className={`button button--secondary quick-add__submit${adding ? " loading" : ""}`}
               disabled={p.soldOut}
@@ -73,7 +74,7 @@ export default function ProductCard({ product: p, index }) {
               <span>{p.soldOut ? t("soldOut") : t("addToCart")}</span>
               {adding && <IconSpinner />}
             </button>
-          </div>
+          </div>}
         </div>
       </div>
     </li>

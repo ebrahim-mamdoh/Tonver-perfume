@@ -254,3 +254,28 @@ code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 4px; font-s
 .dropzone__remove { display: flex; align-items: center; justify-content: center; }
 .dropzone__remove svg { width: 14px; height: 14px; }
 .admin-root h1, .admin-root h2 { line-height: 1.3; }
+
+/* ---------- Tabs + site content editor ---------- */
+.tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.tabs button { padding: 10px 16px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.is-active { color: var(--fg); border-color: var(--fg); }
+.a-field textarea {
+  padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+  outline: none; width: 100%; resize: vertical; font: inherit; line-height: 1.6;
+}
+.a-field textarea:focus { border-color: var(--fg); box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+.a-section-title { font-size: 15px; margin: 8px 0 14px; display: flex; gap: 8px; align-items: baseline; }
+.a-section-title small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.content-editor { display: grid; gap: 16px; padding-bottom: 80px; }
+.c-section { padding: 16px 20px 4px; overflow: visible; }
+.c-section__head { display: flex; justify-content: space-between; align-items: center; }
+.c-banner { display: grid; grid-template-columns: 260px 1fr; gap: 18px; }
+.c-savebar {
+  position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 -6px 20px rgba(0,0,0,.06); font-size: 13px; color: var(--muted);
+}
+@media (max-width: 760px) {
+  .c-banner { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; gap: 0; }
+}

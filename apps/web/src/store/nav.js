@@ -10,8 +10,8 @@ export const NAV = [
       { key: "bundles", to: "/collections/bundles" },
     ],
   },
-  { key: "about", href: "#" },
-  { key: "contact", href: "#" },
-  { key: "shipping", href: "#" },
-  { key: "refund", href: "#" },
+  { key: "about", to: "/pages/about" },
+  { key: "contact", to: "/pages/contact" },
+  { key: "shipping", to: "/pages/shipping" },
+  { key: "refund", to: "/pages/refund" },
 ];

@@ -11,8 +11,12 @@
    ========================================================= */
 import { SUPABASE as cfg } from "../config";
 import { DEMO_PRODUCTS } from "./demoProducts";
+import { mergeContent } from "./siteContent";
 
 const LS_KEY = "store_products_v2";
+const LS_CONTENT = "store_content_v1";
+const TEXT_FIELDS = ["tagline", "inspired", "description", "notes", "performance"];
+const pair = (v) => ({ en: v?.en || "", ar: v?.ar || "" });
 const isSupabase = Boolean(cfg.url && cfg.anonKey);
 let clientPromise = null;
 
@@ -31,6 +35,8 @@ function normalize(p, i = 0) {
     position: p.position ?? i,
     best: Number(p.best) || 0,
     date: p.date || new Date().toISOString(),
+    size: p.size || "100ml",
+    ...Object.fromEntries(TEXT_FIELDS.map((f) => [f, pair(p[f])])),
   };
 }
 
@@ -46,6 +52,13 @@ const toRow = (p) => ({
   category: p.category || null,
   position: p.position,
   best_rank: p.best,
+  size: p.size || null,
+  ...Object.fromEntries(
+    TEXT_FIELDS.flatMap((f) => [
+      [`${f}_en`, p[f].en || null],
+      [`${f}_ar`, p[f].ar || null],
+    ])
+  ),
 });
 
 const fromRow = (r) =>
@@ -62,6 +75,8 @@ const fromRow = (r) =>
     position: r.position,
     best: r.best_rank,
     date: r.created_at,
+    size: r.size,
+    ...Object.fromEntries(TEXT_FIELDS.map((f) => [f, { en: r[`${f}_en`], ar: r[`${f}_ar`] }])),
   });
 
 /* Supabase client is loaded only when configured (keeps the bundle small) */
@@ -250,6 +265,29 @@ export const DB = {
   resetDemo() {
     localStorage.removeItem(LS_KEY);
     local.read();
+  },
+
+  /* ---------- site content (home banners, pages, links) ---------- */
+  async getContent() {
+    if (isSupabase) {
+      const c = await sb();
+      const { data, error } = await c.from("site_content").select("data").eq("id", 1).maybeSingle();
+      if (error) throw new Error(error.message);
+      return mergeContent(data?.data);
+    }
+    try {
+      return mergeContent(JSON.parse(localStorage.getItem(LS_CONTENT) || "null"));
+    } catch {
+      return mergeContent(null);
+    }
+  },
+  async saveContent(content) {
+    if (isSupabase) {
+      const c = await sb();
+      check(await c.from("site_content").upsert({ id: 1, data: content }));
+      return;
+    }
+    localStorage.setItem(LS_CONTENT, JSON.stringify(content));
   },
 
   /* ---------- auth (Supabase mode only) ---------- */

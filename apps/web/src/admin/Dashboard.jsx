@@ -4,6 +4,7 @@ import { CATEGORY_LABELS_AR } from "../config";
 import { useOutsideClick } from "../lib/hooks";
 import { friendlyError, Icon, money, useToast } from "./utils";
 import ProductForm from "./ProductForm";
+import ContentEditor from "./ContentEditor";
 
 const isSale = (p) => p.comparePrice != null && p.comparePrice > p.price;
 
@@ -69,6 +70,7 @@ export default function Dashboard({ onLogout }) {
   const [catFilter, setCatFilter] = useState("all");
   const [editing, setEditing] = useState(undefined); // undefined = closed, null = new, product = edit
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tab, setTab] = useState("products");
   const menuRef = useOutsideClick(() => setMenuOpen(false), menuOpen);
   const importRef = useRef(null);
 
@@ -281,6 +283,11 @@ export default function Dashboard({ onLogout }) {
       )}
 
       <main className="container">
+        <nav className="tabs">
+          <button className={tab === "products" ? "is-active" : ""} onClick={() => setTab("products")}>المنتجات</button>
+          <button className={tab === "content" ? "is-active" : ""} onClick={() => setTab("content")}>محتوى الموقع</button>
+        </nav>
+        {tab === "content" ? <ContentEditor toast={toast} /> : <>
         <section className="stats">
           <div className="stat"><span className="stat__num">{stats.total}</span><span className="stat__label">كل المنتجات</span></div>
           <div className="stat"><span className="stat__num">{stats.published}</span><span className="stat__label">منشور</span></div>
@@ -343,6 +350,7 @@ export default function Dashboard({ onLogout }) {
           {loading && <p className="empty">جارِ التحميل…</p>}
           <p className="hint">اسحب ⠿ أو استخدم الأسهم لترتيب المنتجات — ده الترتيب اللي بيظهر في المتجر (Featured).</p>
         </section>
+        </>}
       </main>
 
       {editing !== undefined && (

@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useLang } from "./LangContext";
+import { Link } from "react-router-dom";
 import { useReveal } from "../lib/hooks";
+import { useStore } from "./StoreContext";
 import { STORE } from "../config";
 import { Caret, IconArrow, IconInstagram, IconTikTok } from "./Icons";
 
 export default function Footer() {
   const { t, lang, setLang } = useLang();
   const reveal = useReveal();
+  const { content } = useStore();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -19,6 +22,11 @@ export default function Footer() {
 
   return (
     <footer className="footer">
+      <div className="footer__logo">
+        <Link to="/" aria-label={STORE.name}>
+          <img src="/assets/logo.webp" alt={STORE.name} width="520" height="396" loading="lazy" />
+        </Link>
+      </div>
       <div className="footer__content-top page-width reveal" ref={reveal}>
         <div className="footer-block footer-block--newsletter">
           <h2 className="footer-block__heading">{t("subscribe")}</h2>
@@ -42,8 +50,12 @@ export default function Footer() {
             {subscribed && <p className="newsletter-form__message">{t("thanks")}</p>}
           </form>
           <ul className="list-social">
-            <li><a href={STORE.social.instagram} aria-label="Instagram"><IconInstagram /></a></li>
-            <li><a href={STORE.social.tiktok} aria-label="TikTok"><IconTikTok /></a></li>
+            {content.social.instagram && (
+              <li><a href={content.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><IconInstagram /></a></li>
+            )}
+            {content.social.tiktok && (
+              <li><a href={content.social.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"><IconTikTok /></a></li>
+            )}
           </ul>
         </div>
       </div>
@@ -72,13 +84,12 @@ export default function Footer() {
           </div>
           <div className="footer__copyright">
             <small className="copyright__content">
-              © {new Date().getFullYear()}, <a href="/">{STORE.name}</a> .
+              © {new Date().getFullYear()}, <Link to="/">{STORE.name}</Link> .
             </small>
             <ul className="policies">
-              <li><a href="#">{t("privacy")}</a></li>
-              <li><a href="#">{t("refundP")}</a></li>
-              <li><a href="#">{t("shippingP")}</a></li>
-              <li><a href="#">{t("contactInfo")}</a></li>
+              <li><Link to="/pages/refund">{t("refundP")}</Link></li>
+              <li><Link to="/pages/shipping">{t("shippingP")}</Link></li>
+              <li><Link to="/pages/contact">{t("contactInfo")}</Link></li>
             </ul>
           </div>
         </div>
