@@ -9,6 +9,21 @@ function Login({ onDone, initialError }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError || "");
   const [busy, setBusy] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
+
+  const sendLink = async () => {
+    if (!email.trim()) return setError("اكتب البريد الإلكتروني الأول.");
+    setBusy(true);
+    setError("");
+    try {
+      await DB.sendLoginLink(email.trim());
+      setLinkSent(true);
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -41,6 +56,10 @@ function Login({ onDone, initialError }) {
         <button className="btn btn--primary btn--block" type="submit" disabled={busy}>
           {busy ? "جارِ الدخول…" : "دخول"}
         </button>
+        <button className="btn btn--block" type="button" disabled={busy} onClick={sendLink} style={{ marginTop: 8 }}>
+          ابعتلي رابط دخول على الإيميل
+        </button>
+        {linkSent && <p className="form-ok">اتبعت رابط دخول على إيميلك — افتحه من نفس الجهاز.</p>}
       </form>
     </section>
   );

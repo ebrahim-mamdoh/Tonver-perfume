@@ -15,7 +15,7 @@ export const SUPABASE = {
 };
 
 export const STORE = {
-  name: "Your Brand",
+  name: "Jonver",
   currency: { en: "LE {p} EGP", ar: "{p} ج.م" },
   perPage: 16,
   social: { instagram: "#", tiktok: "#" },

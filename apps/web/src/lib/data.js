@@ -263,6 +263,16 @@ export const DB = {
     const c = await sb();
     check(await c.auth.signInWithPassword({ email, password }));
   },
+  /* Email a one-time login link (only for users that already exist) */
+  async sendLoginLink(email) {
+    const c = await sb();
+    check(
+      await c.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin` },
+      })
+    );
+  },
   async signOut() {
     if (!isSupabase) return;
     const c = await sb();

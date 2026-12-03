@@ -19,3 +19,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# original product photos (optimized copies live in apps/web/public/assets/products/jonver)
+apps/web/src/images/

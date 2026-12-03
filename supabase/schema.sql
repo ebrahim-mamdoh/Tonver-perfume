@@ -75,6 +75,12 @@ create policy "products_update" on public.products
 create policy "products_delete" on public.products
   for delete to authenticated using (public.is_admin());
 
+-- table grants (new Supabase projects do not grant these automatically)
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- ---------- 4) Storage bucket for product images ----------
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
