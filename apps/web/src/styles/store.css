@@ -826,3 +826,64 @@ html[dir="rtl"] .drawer__inner { right: auto; left: 0; border-left: 0; border-ri
 /* footer logo, like the reference */
 .footer__logo { display: flex; justify-content: center; padding-top: 4rem; }
 .footer__logo img { width: 11rem; height: auto; }
+
+/* =========================================================
+   REVIEWS (Judge.me-style)
+   ========================================================= */
+.stars { display: inline-flex; gap: 0.2rem; color: #121212; vertical-align: middle; }
+.star { display: block; flex: none; }
+.reviews-badge { display: inline-flex; align-items: center; gap: 0.8rem; font-size: 1.3rem; color: rgba(var(--color-fg), 0.75); margin-top: -0.6rem; width: fit-content; }
+.reviews-badge:hover span { text-decoration: underline; text-underline-offset: 0.3rem; }
+
+.reviews { padding-top: 3.6rem; padding-bottom: 2rem; }
+.reviews__heading { text-align: center; font-size: clamp(2.2rem, 2.6vw, 2.8rem); color: rgb(var(--color-fg)); margin-bottom: 2.4rem; }
+.reviews__summary {
+  display: grid; gap: 2.4rem; align-items: center; justify-items: center;
+  padding-bottom: 2.4rem; border-bottom: 0.1rem solid rgba(var(--color-fg), 0.1);
+}
+@media (min-width: 750px) {
+  .reviews__summary { grid-template-columns: 1fr 1fr 1fr; }
+  .reviews__summary > * + * { border-inline-start: 0.1rem solid rgba(var(--color-fg), 0.1); }
+}
+.reviews__average { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; font-size: 1.4rem; text-align: center; width: 100%; }
+.reviews__histogram { display: grid; gap: 0.5rem; width: 100%; max-width: 30rem; padding-inline: 2rem; list-style: none; margin: 0; }
+.reviews__histogram li { display: grid; grid-template-columns: auto 1fr 2.4rem; gap: 1rem; align-items: center; font-size: 1.2rem; }
+.reviews__bar { height: 1.2rem; background: rgba(var(--color-fg), 0.08); display: block; }
+.reviews__bar span { display: block; height: 100%; background: #121212; }
+.reviews__count { text-align: end; color: rgba(var(--color-fg), 0.75); }
+.reviews__actions { display: flex; justify-content: center; width: 100%; }
+.reviews__write { width: auto; min-width: 20rem; }
+.reviews__thanks { text-align: center; padding: 2rem 0; font-size: 1.5rem; color: rgb(var(--color-fg)); }
+
+.review-form { max-width: 60rem; margin: 0 auto; padding: 3rem 0; display: grid; gap: 1.6rem; border-bottom: 0.1rem solid rgba(var(--color-fg), 0.1); animation: dropIn 0.25s var(--ease-out); }
+.review-form__rating { border: 0; padding: 0; margin: 0; text-align: center; }
+.review-form__rating legend { font-size: 1.4rem; margin: 0 auto 0.6rem; }
+.review-form__stars { display: inline-flex; gap: 0.4rem; color: #121212; }
+.review-form__stars button { padding: 0.2rem; cursor: pointer; transition: transform var(--duration-short) ease; }
+.review-form__stars button:hover { transform: scale(1.12); }
+.review-form__field { display: grid; gap: 0.6rem; font-size: 1.4rem; }
+.review-form__field input, .review-form__field textarea {
+  width: 100%; padding: 1.1rem 1.4rem; font: inherit; font-size: 1.5rem; color: rgb(var(--color-fg));
+  border: 0.1rem solid rgba(var(--color-fg), 0.35); background: rgb(var(--color-bg)); resize: vertical; outline: none;
+}
+.review-form__field input:focus, .review-form__field textarea:focus { border-color: rgb(var(--color-fg)); box-shadow: 0 0 0 0.1rem rgb(var(--color-fg)); }
+.review-form__row { display: grid; gap: 1.6rem; }
+@media (min-width: 750px) { .review-form__row { grid-template-columns: 1fr 1fr; } }
+.review-form__error { color: #c80000; font-size: 1.3rem; text-align: center; }
+.review-form__submit { justify-self: center; width: auto; min-width: 20rem; }
+
+.reviews__list { list-style: none; margin: 0; padding: 0; }
+.review { padding: 2.2rem 0; border-bottom: 0.1rem solid rgba(var(--color-fg), 0.1); display: grid; gap: 0.9rem; }
+.review__head { display: flex; justify-content: space-between; align-items: center; }
+.review__date { font-size: 1.2rem; color: rgba(var(--color-fg), 0.6); }
+.review__author { display: flex; align-items: center; gap: 0.8rem; font-size: 1.4rem; }
+.review__avatar {
+  width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(var(--color-fg), 0.08); font-size: 1.4rem; color: rgb(var(--color-fg));
+}
+.review__name { color: rgb(var(--color-fg)); }
+.review__verified { font-size: 1.1rem; padding: 0.2rem 0.8rem; background: #121212; color: #fff; letter-spacing: 0.05rem; }
+.review__title { font-weight: 700; font-size: 1.5rem; color: rgb(var(--color-fg)); }
+.review__body { font-size: 1.4rem; line-height: 1.7; white-space: pre-line; }
+.reviews__more { display: flex; justify-content: center; padding-top: 2.4rem; }
+.reviews__more .button { width: auto; min-width: 20rem; }

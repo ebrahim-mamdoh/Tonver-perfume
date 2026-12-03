@@ -5,6 +5,8 @@ import { useOutsideClick } from "../lib/hooks";
 import { friendlyError, Icon, money, useToast } from "./utils";
 import ProductForm from "./ProductForm";
 import ContentEditor from "./ContentEditor";
+import ReviewsAdmin from "./ReviewsAdmin";
+import PasswordDialog from "./PasswordDialog";
 
 const isSale = (p) => p.comparePrice != null && p.comparePrice > p.price;
 
@@ -71,6 +73,7 @@ export default function Dashboard({ onLogout }) {
   const [editing, setEditing] = useState(undefined); // undefined = closed, null = new, product = edit
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState("products");
+  const [pwOpen, setPwOpen] = useState(false);
   const menuRef = useOutsideClick(() => setMenuOpen(false), menuOpen);
   const importRef = useRef(null);
 
@@ -272,6 +275,7 @@ export default function Dashboard({ onLogout }) {
         <span className={`mode-badge${live ? " is-live" : ""}`}>{live ? "متصل بـ Supabase" : "وضع محلي"}</span>
         <div className="topbar__actions">
           <a href="/" target="_blank" rel="noreferrer" className="btn btn--ghost">عرض المتجر ↗</a>
+          {live && <button className="btn btn--ghost" onClick={() => setPwOpen(true)}>كلمة المرور</button>}
           {live && <button className="btn btn--ghost" onClick={onLogout}>تسجيل خروج</button>}
         </div>
       </header>
@@ -285,9 +289,10 @@ export default function Dashboard({ onLogout }) {
       <main className="container">
         <nav className="tabs">
           <button className={tab === "products" ? "is-active" : ""} onClick={() => setTab("products")}>المنتجات</button>
+          <button className={tab === "reviews" ? "is-active" : ""} onClick={() => setTab("reviews")}>التقييمات</button>
           <button className={tab === "content" ? "is-active" : ""} onClick={() => setTab("content")}>محتوى الموقع</button>
         </nav>
-        {tab === "content" ? <ContentEditor toast={toast} /> : <>
+        {tab === "content" ? <ContentEditor toast={toast} /> : tab === "reviews" ? <ReviewsAdmin toast={toast} /> : <>
         <section className="stats">
           <div className="stat"><span className="stat__num">{stats.total}</span><span className="stat__label">كل المنتجات</span></div>
           <div className="stat"><span className="stat__num">{stats.published}</span><span className="stat__label">منشور</span></div>
@@ -380,6 +385,7 @@ export default function Dashboard({ onLogout }) {
           e.target.value = "";
         }}
       />
+      {pwOpen && <PasswordDialog toast={toast} onClose={() => setPwOpen(false)} />}
       {toastEl}
     </div>
   );

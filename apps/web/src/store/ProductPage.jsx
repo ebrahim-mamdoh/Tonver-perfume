@@ -6,6 +6,7 @@ import { useOutsideClick, useReveal } from "../lib/hooks";
 import { STORE } from "../config";
 import ProductCard from "./ProductCard";
 import { Caret, IconSpinner } from "./Icons";
+import { ReviewsBadge, ReviewsSection, useReviews } from "./Reviews";
 
 function Accordion({ title, children }) {
   return (
@@ -82,7 +83,7 @@ function ShareButton({ name }) {
   );
 }
 
-function ProductInfo({ p }) {
+function ProductInfo({ p, reviews }) {
   const { t, fmt, pname, lang } = useLang();
   const { addToCart, openCart, lines } = useStore();
   const [qty, setQty] = useState(1);
@@ -117,6 +118,7 @@ function ProductInfo({ p }) {
         <div className="product__title">
           <h1>{name}</h1>
         </div>
+        <ReviewsBadge reviews={reviews} />
         {inspired && <p className="product__text product__inspired">{inspired}</p>}
 
         <div className={`price price--large${p.soldOut ? " price--sold-out" : ""}${onSale ? " price--on-sale" : ""}`}>
@@ -260,6 +262,7 @@ export default function ProductPage() {
   const { t, pname } = useLang();
   const { products, status } = useStore();
   const p = products.find((x) => String(x.id) === String(id));
+  const reviews = useReviews(p?.id ?? id);
 
   useEffect(() => {
     if (p) document.title = `${pname(p)} – ${STORE.name}`;
@@ -292,9 +295,10 @@ export default function ProductPage() {
       <section className="page-width product" key={p.id}>
         <ProductMedia p={p} />
         <div id="ProductInfo">
-          <ProductInfo p={p} />
+          <ProductInfo p={p} reviews={reviews} />
         </div>
       </section>
+      <ReviewsSection productId={p.id} reviews={reviews} />
       <Recommendations p={p} />
     </>
   );

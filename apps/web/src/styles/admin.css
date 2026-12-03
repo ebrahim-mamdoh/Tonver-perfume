@@ -279,3 +279,30 @@ code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 4px; font-s
   .c-banner { grid-template-columns: 1fr; }
   .grid-2 { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ---------- Reviews admin ---------- */
+.reviews-admin { display: grid; gap: 14px; }
+.r-notice { background: #fff8e1; border: 1px solid #f3e1a6; border-radius: var(--radius); padding: 12px 16px; font-size: 13px; line-height: 1.7; }
+.r-list { list-style: none; margin: 0; padding: 0; }
+.r-item { display: flex; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.r-item:last-child { border-bottom: 0; }
+.r-item.is-pending { background: #fffdf5; }
+.r-item__main { flex: 1; min-width: 0; }
+.r-item__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.r-item__stars { color: #e0a400; letter-spacing: 1px; }
+.r-item__product, .r-item__date { color: var(--muted); font-size: 12px; }
+.r-item__title { font-weight: 700; margin-top: 6px; font-size: 14px; }
+.r-item__body { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: #333; white-space: pre-line; }
+.r-item__actions { display: flex; align-items: flex-start; gap: 4px; }
+.r-item > .r-editor { flex: 1; }
+.r-editor .a-field textarea { min-height: 90px; }
+.r-editor__email { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
+.r-editor__actions { display: flex; justify-content: flex-end; gap: 8px; padding-bottom: 12px; }
+
+/* ---------- Modal ---------- */
+.a-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; }
+.a-modal__overlay { position: absolute; inset: 0; background: rgba(0,0,0,.45); animation: fade .2s ease; }
+.a-modal__panel { position: relative; width: min(400px, 100%); background: #fff; border-radius: 14px; padding: 22px; animation: rise .3s var(--ease); }
+.a-modal__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.a-modal__header h2 { font-size: 18px; margin: 0; }
+.a-modal__text { font-size: 13px; color: var(--muted); margin: 0 0 16px; }

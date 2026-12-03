@@ -151,6 +151,33 @@ const local = {
   },
 };
 
+const fromReview = (r) => ({
+  id: r.id,
+  productId: r.product_id ?? r.productId ?? null,
+  name: r.name || "",
+  email: r.email || "",
+  rating: Number(r.rating) || 5,
+  title: r.title || "",
+  body: r.body || "",
+  verified: Boolean(r.verified),
+  published: Boolean(r.published),
+  date: r.created_at || r.date || new Date().toISOString(),
+});
+
+const LS_REVIEWS = "store_reviews_v1";
+const localReviews = {
+  read() {
+    try {
+      return JSON.parse(localStorage.getItem(LS_REVIEWS) || "[]");
+    } catch {
+      return [];
+    }
+  },
+  write(list) {
+    localStorage.setItem(LS_REVIEWS, JSON.stringify(list));
+  },
+};
+
 /* ---------- PUBLIC API ---------- */
 export const DB = {
   mode: isSupabase ? "supabase" : "local",
@@ -290,7 +317,81 @@ export const DB = {
     localStorage.setItem(LS_CONTENT, JSON.stringify(content));
   },
 
+  /* ---------- reviews ---------- */
+  /* Published reviews for one product (store) */
+  async listReviews(productId) {
+    if (isSupabase) {
+      const c = await sb();
+      return check(
+        await c
+          .from("reviews")
+          .select("id, product_id, name, rating, title, body, verified, created_at")
+          .eq("product_id", productId)
+          .eq("published", true)
+          .order("created_at", { ascending: false })
+      ).map(fromReview);
+    }
+    return localReviews.read().filter((r) => r.published && String(r.productId) === String(productId));
+  },
+  /* Customer submission — saved hidden until the admin approves it */
+  async submitReview(r) {
+    const row = { product_id: Number(r.productId), name: r.name.trim(), email: r.email?.trim() || null, rating: r.rating, title: r.title?.trim() || null, body: r.body.trim(), published: false, verified: false };
+    if (isSupabase) {
+      const c = await sb();
+      check(await c.from("reviews").insert(row));
+      return;
+    }
+    const list = localReviews.read();
+    list.unshift(fromReview({ ...row, id: Date.now(), created_at: new Date().toISOString() }));
+    localReviews.write(list);
+  },
+  /* Admin: all reviews, newest first */
+  async adminListReviews() {
+    if (isSupabase) {
+      const c = await sb();
+      return check(await c.from("reviews").select("*").order("created_at", { ascending: false })).map(fromReview);
+    }
+    return localReviews.read();
+  },
+  async saveReview(r) {
+    const row = {
+      product_id: r.productId ? Number(r.productId) : null,
+      name: r.name.trim(),
+      rating: Number(r.rating),
+      title: r.title?.trim() || null,
+      body: r.body.trim(),
+      verified: Boolean(r.verified),
+      published: Boolean(r.published),
+      created_at: r.date || new Date().toISOString(),
+    };
+    if (isSupabase) {
+      const c = await sb();
+      const q = r.id ? c.from("reviews").update(row).eq("id", r.id) : c.from("reviews").insert(row);
+      return fromReview(check(await q.select().single()));
+    }
+    const list = localReviews.read();
+    const saved = fromReview({ ...row, id: r.id || Date.now() });
+    const i = list.findIndex((x) => x.id === r.id);
+    if (i === -1) list.unshift(saved);
+    else list[i] = saved;
+    localReviews.write(list);
+    return saved;
+  },
+  async deleteReview(id) {
+    if (isSupabase) {
+      const c = await sb();
+      check(await c.from("reviews").delete().eq("id", id));
+      return;
+    }
+    localReviews.write(localReviews.read().filter((r) => r.id !== id));
+  },
+
   /* ---------- auth (Supabase mode only) ---------- */
+  /* Set / change the signed-in admin's password */
+  async setPassword(password) {
+    const c = await sb();
+    check(await c.auth.updateUser({ password }));
+  },
   async getUser() {
     if (!isSupabase) return { email: "local" };
     const c = await sb();
