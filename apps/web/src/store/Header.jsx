@@ -112,7 +112,7 @@ export default function Header({ onSearch, onMenu }) {
         </button>
 
         <Link to="/" className="header__heading-link" aria-label="Home">
-          <img src="/assets/logo.webp" alt={STORE.name} className="header__heading-logo" width="520" height="396" />
+          <img src="/assets/logo-240.webp" alt={STORE.name} className="header__heading-logo" width="240" height="183" fetchPriority="high" />
         </Link>
 
         <nav className="header__inline-menu" aria-label="Main">

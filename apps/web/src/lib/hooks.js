@@ -59,12 +59,22 @@ function getObserver() {
   );
   return observer;
 }
+/* On the first page load, anything already on screen stays as painted from the
+   prerendered HTML (fast first paint, visible without JavaScript); only content
+   further down animates in. After that, every navigation animates. */
+let firstLoad = true;
+export const endFirstLoad = () => {
+  firstLoad = false;
+};
+
 export function useReveal() {
   return useCallback((el) => {
     if (!el) return;
     const o = getObserver();
-    if (o) o.observe(el);
-    else el.classList.add("is-visible");
+    if (!o) return;
+    if (firstLoad && el.getBoundingClientRect().top < window.innerHeight) return;
+    el.classList.add("reveal--pending");
+    o.observe(el);
   }, []);
 }
 

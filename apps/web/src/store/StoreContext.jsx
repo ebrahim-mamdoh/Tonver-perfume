@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DB } from "../lib/data";
 import { mergeContent } from "../lib/siteContent";
+import { deferBrowserState, getInitial } from "../lib/initialData";
 
 const StoreContext = createContext(null);
 
@@ -13,9 +14,11 @@ const readCart = () => {
 };
 
 export function StoreProvider({ children }) {
-  /* Products */
-  const [products, setProducts] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const initial = getInitial();
+
+  /* Products (prerendered pages start with the catalogue baked in) */
+  const [products, setProducts] = useState(() => initial?.products || []);
+  const [status, setStatus] = useState(() => (initial?.products ? "ready" : "loading")); // loading | ready | error
 
   useEffect(() => {
     let alive = true;
@@ -27,7 +30,7 @@ export function StoreProvider({ children }) {
       })
       .catch((err) => {
         console.error(err);
-        if (alive) setStatus("error");
+        if (alive && !initial?.products) setStatus("error"); // keep showing baked-in products if offline
       });
     return () => {
       alive = false;
@@ -35,7 +38,7 @@ export function StoreProvider({ children }) {
   }, []);
 
   /* Site content (banners, announcement, social links, pages) */
-  const [content, setContent] = useState(() => mergeContent(null));
+  const [content, setContent] = useState(() => mergeContent(initial?.content || null));
   useEffect(() => {
     let alive = true;
     DB.getContent()
@@ -47,10 +50,17 @@ export function StoreProvider({ children }) {
   }, []);
 
   /* Cart */
-  const [cart, setCart] = useState(readCart);
+  const [cart, setCart] = useState(() => (deferBrowserState() ? [] : readCart()));
   const [cartOpen, setCartOpen] = useState(false);
+  const cartLoaded = useRef(!deferBrowserState());
 
   useEffect(() => {
+    if (!cartLoaded.current) {
+      // hydrating static HTML: load the saved cart now, without overwriting it
+      cartLoaded.current = true;
+      setCart(readCart());
+      return;
+    }
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 

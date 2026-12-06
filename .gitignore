@@ -3,6 +3,7 @@ node_modules/
 
 # builds
 dist/
+dist-ssr/
 
 # env (never commit real keys)
 .env

@@ -79,6 +79,31 @@ const fromRow = (r) =>
     ...Object.fromEntries(TEXT_FIELDS.map((f) => [f, { en: r[`${f}_en`], ar: r[`${f}_ar`] }])),
   });
 
+/* Public, read-only requests go straight to Supabase's REST API with the anon
+   key. Shoppers never download supabase-js (~220 KB); only the admin does.
+   Row Level Security still applies exactly as with the client library. */
+async function rest(path, init = {}) {
+  const res = await fetch(`${cfg.url}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: cfg.anonKey,
+      Authorization: `Bearer ${cfg.anonKey}`,
+      ...(init.body ? { "Content-Type": "application/json", Prefer: "return=minimal" } : {}),
+      ...init.headers,
+    },
+  });
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      msg = (await res.json()).message || msg;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(msg);
+  }
+  return res.status === 201 || res.status === 204 ? null : res.json();
+}
+
 /* Supabase client is loaded only when configured (keeps the bundle small) */
 function sb() {
   if (!clientPromise) {
@@ -178,6 +203,9 @@ const localReviews = {
   },
 };
 
+/* Demo catalogue as the store sees it (used when prerendering in local mode) */
+export const demoProducts = () => DEMO_PRODUCTS.map((p, i) => ({ ...normalize(p, i), id: i + 1 }));
+
 /* ---------- PUBLIC API ---------- */
 export const DB = {
   mode: isSupabase ? "supabase" : "local",
@@ -185,7 +213,9 @@ export const DB = {
   /* Products sorted by position. Store: published only. Admin: includeHidden. */
   async listProducts({ includeHidden = false } = {}) {
     let list;
-    if (isSupabase) {
+    if (isSupabase && !includeHidden) {
+      list = (await rest(`${cfg.table}?select=*&published=eq.true&order=position.asc,id.asc`)).map(fromRow);
+    } else if (isSupabase) {
       const c = await sb();
       let q = c.from(cfg.table).select("*").order("position", { ascending: true }).order("id");
       if (!includeHidden) q = q.eq("published", true);
@@ -297,10 +327,8 @@ export const DB = {
   /* ---------- site content (home banners, pages, links) ---------- */
   async getContent() {
     if (isSupabase) {
-      const c = await sb();
-      const { data, error } = await c.from("site_content").select("data").eq("id", 1).maybeSingle();
-      if (error) throw new Error(error.message);
-      return mergeContent(data?.data);
+      const rows = await rest("site_content?select=data&id=eq.1");
+      return mergeContent(rows[0]?.data);
     }
     try {
       return mergeContent(JSON.parse(localStorage.getItem(LS_CONTENT) || "null"));
@@ -321,24 +349,25 @@ export const DB = {
   /* Published reviews for one product (store) */
   async listReviews(productId) {
     if (isSupabase) {
-      const c = await sb();
-      return check(
-        await c
-          .from("reviews")
-          .select("id, product_id, name, rating, title, body, verified, created_at")
-          .eq("product_id", productId)
-          .eq("published", true)
-          .order("created_at", { ascending: false })
+      const id = encodeURIComponent(productId);
+      return (
+        await rest(`reviews?select=id,product_id,name,rating,title,body,verified,created_at&product_id=eq.${id}&published=eq.true&order=created_at.desc`)
       ).map(fromReview);
     }
     return localReviews.read().filter((r) => r.published && String(r.productId) === String(productId));
+  },
+  /* All published reviews (used at build time for star ratings in search results) */
+  async listPublishedReviews() {
+    if (isSupabase) {
+      return (await rest("reviews?select=id,product_id,name,rating,title,body,verified,created_at&published=eq.true&order=created_at.desc")).map(fromReview);
+    }
+    return [];
   },
   /* Customer submission — saved hidden until the admin approves it */
   async submitReview(r) {
     const row = { product_id: Number(r.productId), name: r.name.trim(), email: r.email?.trim() || null, rating: r.rating, title: r.title?.trim() || null, body: r.body.trim(), published: false, verified: false };
     if (isSupabase) {
-      const c = await sb();
-      check(await c.from("reviews").insert(row));
+      await rest("reviews", { method: "POST", body: JSON.stringify(row) });
       return;
     }
     const list = localReviews.read();

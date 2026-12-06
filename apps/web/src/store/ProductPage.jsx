@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useLang } from "./LangContext";
 import { useStore } from "./StoreContext";
 import { useOutsideClick, useReveal } from "../lib/hooks";
-import { STORE } from "../config";
+import { idFromParam, productPath } from "../lib/seo";
 import ProductCard from "./ProductCard";
 import { Caret, IconSpinner } from "./Icons";
 import { ReviewsBadge, ReviewsSection, useReviews } from "./Reviews";
+import { PRODUCT_SIZES, cardSrcSet } from "../lib/images";
 
 function Accordion({ title, children }) {
   return (
@@ -39,7 +40,7 @@ function ShareButton({ name }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useOutsideClick(() => setOpen(false), open);
-  const url = window.location.href;
+  const url = typeof window === "undefined" ? "" : window.location.href;
 
   const onShare = async () => {
     if (navigator.share) {
@@ -216,14 +217,16 @@ function ProductMedia({ p }) {
   return (
     <div className="product__media-wrapper">
       <div className="product__media">
-        {images[active] && <img src={images[active]} alt={pname(p)} width="1200" height="1200" fetchPriority="high" />}
+        {images[active] && (
+          <img src={images[active]} srcSet={cardSrcSet(images[active])} sizes={PRODUCT_SIZES} alt={pname(p)} width="1200" height="1200" fetchPriority="high" />
+        )}
       </div>
       {images.length > 1 && (
         <ul className="product__thumbnails">
           {images.map((src, i) => (
             <li key={src}>
               <button type="button" className={i === active ? "is-active" : ""} aria-label={`Image ${i + 1}`} onClick={() => setActive(i)}>
-                <img src={src} alt="" loading="lazy" />
+                <img src={src} srcSet={cardSrcSet(src)} sizes="8rem" alt="" loading="lazy" />
               </button>
             </li>
           ))}
@@ -250,7 +253,7 @@ function Recommendations({ p }) {
       <h2 className="related-products__heading reveal" ref={reveal}>{t("alsoLike")}</h2>
       <ul className="product-grid product-grid--4" role="list">
         {items.map((x, i) => (
-          <ProductCard key={x.id} product={x} index={i} hideQuickAdd />
+          <ProductCard key={x.id} product={x} index={i} hideQuickAdd compact />
         ))}
       </ul>
     </section>
@@ -259,14 +262,10 @@ function Recommendations({ p }) {
 
 export default function ProductPage() {
   const { id } = useParams();
-  const { t, pname } = useLang();
+  const { t } = useLang();
   const { products, status } = useStore();
-  const p = products.find((x) => String(x.id) === String(id));
-  const reviews = useReviews(p?.id ?? id);
-
-  useEffect(() => {
-    if (p) document.title = `${pname(p)} – ${STORE.name}`;
-  }, [p, pname]);
+  const p = products.find((x) => String(x.id) === idFromParam(id));
+  const reviews = useReviews(p?.id ?? idFromParam(id));
 
   if (status === "loading") {
     return (
@@ -287,6 +286,9 @@ export default function ProductPage() {
       </div>
     );
   }
+
+  /* old links like /products/3 → /products/3-cognac-spice */
+  if (`/products/${id}` !== productPath(p)) return <Navigate to={productPath(p)} replace />;
 
   return (
     <>

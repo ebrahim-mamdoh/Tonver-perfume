@@ -4,8 +4,11 @@ import { useLang } from "./LangContext";
 import { useStore } from "./StoreContext";
 import { useReveal } from "../lib/hooks";
 import { IconSpinner } from "./Icons";
+import { productPath } from "../lib/seo";
+import { CARD_SIZES, CARD_SIZES_4, cardSrcSet } from "../lib/images";
 
-export default function ProductCard({ product: p, index, hideQuickAdd = false }) {
+/* eager: first cards at the top of a collection page (the largest image on screen) */
+export default function ProductCard({ product: p, index, hideQuickAdd = false, compact = false, eager = false }) {
   const { t, fmt, pname } = useLang();
   const { addToCart, openCart } = useStore();
   const reveal = useReveal();
@@ -27,11 +30,15 @@ export default function ProductCard({ product: p, index, hideQuickAdd = false })
   };
 
   return (
-    <li className="grid__item reveal" style={{ "--i": index % 2 }} ref={reveal}>
+    <li className={`grid__item${eager ? "" : " reveal"}`} style={{ "--i": index % 2 }} ref={eager ? undefined : reveal}>
       <div className="card-wrapper">
         <div className={`card__inner${p.image2 ? " has-hover" : ""}`}>
-          {p.image && <img src={p.image} alt={name} loading="lazy" width="800" height="800" />}
-          {p.image2 && <img className="card__img-hover" src={p.image2} alt="" loading="lazy" />}
+          {p.image && (
+            <img src={p.image} srcSet={cardSrcSet(p.image)} sizes={compact ? CARD_SIZES_4 : CARD_SIZES} alt={name} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" width="800" height="800" />
+          )}
+          {p.image2 && (
+            <img className="card__img-hover" src={p.image2} srcSet={cardSrcSet(p.image2)} sizes={compact ? CARD_SIZES_4 : CARD_SIZES} alt="" loading="lazy" decoding="async" />
+          )}
           {(p.soldOut || onSale) && (
             <div className="card__badge">
               {p.soldOut ? (
@@ -45,7 +52,7 @@ export default function ProductCard({ product: p, index, hideQuickAdd = false })
 
         <div className="card__information">
           <h3 className="card__heading">
-            <Link to={`/products/${p.id}`}>{name}</Link>
+            <Link to={productPath(p)}>{name}</Link>
           </h3>
 
           <div className={`price${p.soldOut ? " price--sold-out" : ""}${onSale ? " price--on-sale" : ""}`}>

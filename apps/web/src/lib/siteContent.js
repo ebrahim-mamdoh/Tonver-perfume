@@ -50,6 +50,58 @@ export const DEFAULT_CONTENT = {
     title: { en: "PRECIOUS, POTENT, PERSONAL", ar: "ثمين، قوي، شخصي" },
     count: 14,
   },
+  /* Questions & answers shown on the home page (and given to search engines / AI assistants) */
+  faq: [
+    {
+      q: { en: "Where does Tonver deliver?", ar: "تونفر بتوصّل فين؟" },
+      a: {
+        en: "We deliver to every governorate in Egypt. Orders arrive in 1–3 working days in Cairo and Giza, and in 3–5 working days in other governorates.",
+        ar: "بنوصّل لكل محافظات مصر. الطلب بيوصل خلال 1–3 أيام عمل في القاهرة والجيزة، وخلال 3–5 أيام عمل في باقي المحافظات.",
+      },
+    },
+    {
+      q: { en: "Is delivery free?", ar: "هل التوصيل مجاني؟" },
+      a: {
+        en: "Yes — delivery is free on every order of 3 or more items.",
+        ar: "أيوه — التوصيل مجاني لأي طلب فيه 3 منتجات أو أكثر.",
+      },
+    },
+    {
+      q: { en: "How can I pay?", ar: "أدفع إزاي؟" },
+      a: {
+        en: "You can pay cash on delivery or by card.",
+        ar: "تقدر تدفع كاش عند الاستلام أو بالكارت.",
+      },
+    },
+    {
+      q: { en: "How long do Tonver perfumes last?", ar: "عطور تونفر ثباتها قد إيه؟" },
+      a: {
+        en: "Every Tonver scent is an extrait-strength blend — the most concentrated type of perfume — aged before bottling, so it lasts much longer on skin and clothes than an eau de toilette.",
+        ar: "كل عطور تونفر بتركيز إكستريت — أعلى تركيز في العطور — وبتتعتّق قبل التعبئة، فثباتها على الجلد والهدوم أطول بكتير من الأو دو تواليت.",
+      },
+    },
+    {
+      q: { en: "What size are the bottles?", ar: "حجم الزجاجة كام؟" },
+      a: {
+        en: "Each full-size Tonver perfume comes in a 100 ml bottle with our signature natural wooden cap.",
+        ar: "كل عطر من تونفر في زجاجة 100 مل بغطاء الخشب الطبيعي المميز بتاعنا.",
+      },
+    },
+    {
+      q: { en: "Can I return or exchange a perfume?", ar: "أقدر أرجّع أو أبدّل العطر؟" },
+      a: {
+        en: "Unopened items can be returned or exchanged within 14 days of delivery. If your order arrives damaged or incorrect, contact us within 48 hours and we will replace it free of charge.",
+        ar: "تقدر ترجّع أو تبدّل أي منتج مقفول خلال 14 يوم من الاستلام. ولو الطلب وصل مكسور أو غلط، كلمنا خلال 48 ساعة وهنبدّله مجانًا.",
+      },
+    },
+    {
+      q: { en: "How do I contact Tonver?", ar: "أتواصل مع تونفر إزاي؟" },
+      a: {
+        en: "Message us on Instagram or TikTok at @_tonver_. Our team replies every day from 12 PM to 12 AM (Cairo time).",
+        ar: "ابعتلنا على إنستجرام أو تيك توك ‎@_tonver_‎. فريقنا بيرد يوميًا من 12 الظهر لـ 12 بالليل (بتوقيت القاهرة).",
+      },
+    },
+  ],
   pages: {
     about: {
       title: { en: "About us", ar: "من نحن" },

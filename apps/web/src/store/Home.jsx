@@ -1,10 +1,10 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useLang } from "./LangContext";
 import { useStore } from "./StoreContext";
 import { useReveal } from "../lib/hooks";
 import { BANNER_KEYS } from "../lib/siteContent";
-import { STORE } from "../config";
+import { faqItems } from "../lib/seo";
+import { Caret } from "./Icons";
 import ProductCard from "./ProductCard";
 
 /* Smaller file for phones when the image is one of our bundled banners */
@@ -79,12 +79,37 @@ function FeaturedCollection() {
   );
 }
 
+/* Questions & answers — visible on the page and mirrored in FAQPage structured data */
+function Faq() {
+  const { lang } = useLang();
+  const { content, products } = useStore();
+  const reveal = useReveal();
+  const items = faqItems(content, products);
+  if (!items.length) return null;
+  const pick = (v) => (v && (v[lang] || v.en)) || "";
+
+  return (
+    <section className="faq page-width" aria-labelledby="faq-title">
+      <h2 id="faq-title" className="faq__title reveal" ref={reveal}>
+        {lang === "ar" ? "أسئلة شائعة" : "Frequently asked questions"}
+      </h2>
+      <div className="faq__list">
+        {items.map((f, i) => (
+          <details className="faq__item" key={i}>
+            <summary>
+              <h3 className="faq__q">{pick(f.q)}</h3>
+              <Caret />
+            </summary>
+            <p className="faq__a">{pick(f.a)}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const { content } = useStore();
-
-  useEffect(() => {
-    document.title = `${STORE.name} – Exclusive Perfume`;
-  }, []);
 
   return (
     <div className="home">
@@ -94,6 +119,7 @@ export default function Home() {
         ) : null
       )}
       <FeaturedCollection />
+      <Faq />
     </div>
   );
 }

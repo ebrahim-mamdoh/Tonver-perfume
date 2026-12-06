@@ -76,15 +76,21 @@ export default function Admin() {
     html.dir = "rtl";
     html.lang = "ar";
     document.title = "لوحة التحكم – المنتجات";
-    const meta = document.createElement("meta");
-    meta.name = "robots";
+    let meta = document.head.querySelector('meta[name="robots"]');
+    const added = !meta;
+    if (added) {
+      meta = document.createElement("meta");
+      meta.name = "robots";
+      document.head.appendChild(meta);
+    }
+    const prevRobots = meta.content;
     meta.content = "noindex, nofollow";
-    document.head.appendChild(meta);
     return () => {
       html.dir = prev.dir;
       html.lang = prev.lang;
       document.title = prev.title;
-      meta.remove();
+      if (added) meta.remove();
+      else meta.content = prevRobots;
     };
   }, []);
 

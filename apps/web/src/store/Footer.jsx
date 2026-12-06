@@ -24,7 +24,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer__logo">
         <Link to="/" aria-label={STORE.name}>
-          <img src="/assets/logo.webp" alt={STORE.name} width="520" height="396" loading="lazy" />
+          <img src="/assets/logo-240.webp" alt={STORE.name} width="240" height="183" loading="lazy" decoding="async" />
         </Link>
       </div>
       <div className="footer__content-top page-width reveal" ref={reveal}>

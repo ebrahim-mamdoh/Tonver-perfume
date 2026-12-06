@@ -1,8 +1,6 @@
-import { useEffect } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { useLang } from "./LangContext";
 import { useStore } from "./StoreContext";
-import { STORE } from "../config";
 import { IconInstagram, IconTikTok } from "./Icons";
 
 /* About / Contact / Shipping / Refund — text editable from the admin */
@@ -12,10 +10,6 @@ export default function InfoPage() {
   const { content } = useStore();
   const page = content.pages[handle];
   const pick = (v) => (v && (v[lang] || v.en)) || "";
-
-  useEffect(() => {
-    if (page) document.title = `${pick(page.title)} – ${STORE.name}`;
-  });
 
   if (!page) return <Navigate to="/" replace />;
 

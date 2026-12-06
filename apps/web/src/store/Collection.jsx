@@ -46,10 +46,6 @@ function Collection({ handle }) {
   const facetsRef = useOutsideClick(() => setOpenFacet(null), Boolean(openFacet));
   const revealFacets = useReveal();
 
-  useEffect(() => {
-    document.title = `${collection[lang]} – ${STORE.name}`;
-  }, [collection, lang]);
-
   useEffect(() => setPage(1), [sort, avail, priceMin, priceMax]);
 
   /* products in this collection */
@@ -212,7 +208,7 @@ function Collection({ handle }) {
             <a href="#" onClick={(e) => { e.preventDefault(); clearAll(); }}>{t("useFewer")}</a>
           </li>
         )}
-        {status === "ready" && pageItems.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+        {status === "ready" && pageItems.map((p, i) => <ProductCard key={p.id} product={p} index={i} eager={i < 4} />)}
       </ul>
 
       {/* ---------- Pagination ---------- */}

@@ -1,6 +1,7 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import StoreLayout from "./store/StoreLayout.jsx";
+import { endFirstLoad } from "./lib/hooks";
 import CollectionPage from "./store/Collection.jsx";
 import Home from "./store/Home.jsx";
 import ProductPage from "./store/ProductPage.jsx";
@@ -26,6 +27,12 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  /* Runs after every child effect of the first render: static HTML is now live */
+  useEffect(() => {
+    window.__TONVER_HYDRATING__ = false;
+    endFirstLoad();
+  }, []);
+
   return (
     <>
     <ScrollToTop />
