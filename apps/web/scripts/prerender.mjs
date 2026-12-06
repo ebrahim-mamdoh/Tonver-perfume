@@ -232,5 +232,45 @@ ${faq.map((f) => `### ${en(f.q)}\n\n${en(f.a)}`).join("\n\n")}
 `
 );
 
+/* ---------- .well-known/ard.json — Agentic Resource Discovery (https://agenticresourcediscovery.org/spec/) ---------- */
+const host = new URL(SITE_URL).hostname;
+const ardEntry = (id, displayName, type, loc, description, representativeQueries) => ({
+  identifier: `urn:air:${host}:${id}`,
+  displayName,
+  type,
+  url: ssr.absUrl(loc),
+  description,
+  representativeQueries,
+  updatedAt: new Date().toISOString(),
+});
+write(
+  ".well-known/ard.json",
+  JSON.stringify(
+    {
+      entries: [
+        ardEntry("store", `${BRAND.name} online store`, "text/html", "/", BRAND.description, [
+          "luxury-inspired perfumes in Egypt",
+          "long-lasting extrait perfume 100 ml with cash on delivery",
+          "عطور فاخرة ثابتة في مصر",
+        ]),
+        ardEntry("catalogue", `${BRAND.name} — all perfumes`, "text/html", "/collections/all", "Every Tonver perfume and gift set with prices in EGP.", [
+          "Tonver perfume prices",
+          "perfume gift sets in Egypt",
+        ]),
+        ardEntry("llms-txt", `${BRAND.name} summary for AI assistants`, "text/plain", "/llms.txt", "Plain-text summary of the brand, products, prices, delivery, returns and FAQ.", [
+          "what does Tonver sell",
+          "Tonver delivery and return policy",
+        ]),
+        ardEntry("sitemap", `${BRAND.name} sitemap`, "application/xml", "/sitemap.xml", "Every page of the store, with product images.", [
+          "list all Tonver product pages",
+          "Tonver store pages",
+        ]),
+      ],
+    },
+    null,
+    2
+  ) + "\n"
+);
+
 fs.rmSync(ssrDir, { recursive: true, force: true });
 console.log(`[prerender] ${routes.length} pages, sitemap.xml, robots.txt, llms.txt → ${SITE_URL} (${ssr.DB.mode} data)`);
