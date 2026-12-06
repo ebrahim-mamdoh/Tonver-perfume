@@ -125,8 +125,6 @@ function organization(content) {
     slogan: BRAND.slogan,
     description: BRAND.description,
     areaServed: { "@type": "Country", name: "Egypt" },
-    currenciesAccepted: BRAND.currency,
-    paymentAccepted: "Cash on delivery, Credit card",
     sameAs,
     contactPoint: {
       "@type": "ContactPoint",
