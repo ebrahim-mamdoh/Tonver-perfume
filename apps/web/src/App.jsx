@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import StoreLayout from "./store/StoreLayout.jsx";
 import CollectionPage from "./store/Collection.jsx";
 import Home from "./store/Home.jsx";
@@ -9,8 +9,26 @@ import InfoPage from "./store/InfoPage.jsx";
 /* Admin is loaded only when visiting /admin (not shipped to shoppers) */
 const Admin = lazy(() => import("./admin/Admin.jsx"));
 
+/* Open every new page at the top. Back/forward (POP) keeps the browser's own
+   scroll position, and a #hash link scrolls to its target instead. */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
+  useLayoutEffect(() => {
+    if (navType === "POP") return;
+    if (hash) {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) return el.scrollIntoView();
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash, navType]);
+  return null;
+}
+
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route element={<StoreLayout />}>
         <Route index element={<Home />} />
@@ -28,5 +46,6 @@ export default function App() {
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

@@ -266,7 +266,6 @@ export default function ProductPage() {
 
   useEffect(() => {
     if (p) document.title = `${pname(p)} – ${STORE.name}`;
-    window.scrollTo(0, 0);
   }, [p, pname]);
 
   if (status === "loading") {
