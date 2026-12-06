@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app.html" }],
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app" }],
   "headers": [
     {
       "source": "/assets/(.*)\\.(js|css|woff2|woff)",

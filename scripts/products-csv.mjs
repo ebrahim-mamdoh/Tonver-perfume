@@ -6,7 +6,8 @@
         node scripts/products-csv.mjs template
       → client-data/tonver-products.csv
 
-   2) When the client sends it back (plus a folder of photos):
+   2) When the client sends it back (this CSV, or the Google Form responses
+      sheet downloaded as CSV — photos uploaded in the form are fetched from Drive):
         node scripts/products-csv.mjs import client-data/tonver-products.csv --images client-data/photos
       → checks every row, copies photos to apps/web/public/assets/products/tonver/
       → writes supabase/import-products.sql
@@ -191,22 +192,31 @@ function template() {
   console.log(`✓ ${path.relative(ROOT, out)} — ${PREFILL.length} rows`);
 }
 
-function importCsv(file, imagesDir) {
+/* Other titles a column may have (the Google Form's photo upload questions) */
+const ALIASES = { image: ["الصورة الأساسية"], image2: ["الصورة التانية", "الصورة الثانية"] };
+const DRIVE_ID = /drive\.google\.com\/(?:open\?id=|file\/d\/|uc\?(?:.*&)?id=)([\w-]{10,})/;
+const IMAGE_EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif" };
+
+async function importCsv(file, imagesDir) {
   const text = decode(fs.readFileSync(file));
   const first = text.split(/\r?\n/)[0];
   const delim = [",", ";", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
   const [header, ...body] = parseCsv(text, delim);
 
-  // map columns by header text (client may reorder or delete columns)
-  const norm = (s) => clean(s).replace(/\s+/g, " ");
+  // map columns by header text (client may reorder or delete columns; Google Form titles have no *)
+  const norm = (s) => clean(s).replace(/\*/g, "").replace(/\s+/g, " ").trim();
   const index = {};
   header.forEach((h, i) => {
-    const col = COLUMNS.find((c) => norm(c[1]) === norm(h) || c[0] === norm(h));
+    const col = COLUMNS.find((c) => norm(c[1]) === norm(h) || c[0] === norm(h) || (ALIASES[c[0]] || []).includes(norm(h)));
     if (col) index[col[0]] = i;
   });
-  for (const k of ["name_en", "price"]) if (index[k] == null) die(`Column missing: ${COLUMNS.find((c) => c[0] === k)[1]}`);
+  for (const k of ["name_en", "price"]) if (index[k] == null) die(`Column missing: ${norm(COLUMNS.find((c) => c[0] === k)[1])}`);
 
-  const errors = [], warnings = [], products = [], seen = new Set();
+  // the same product sent more than once (Google Form re-submit) → the last row wins
+  const nameAt = (cells) => clean(cells[index.name_en]).toLowerCase();
+  const lastRow = new Map(body.map((cells, r) => [nameAt(cells), r]));
+
+  const errors = [], warnings = [], products = [];
   let copied = 0;
   body.forEach((cells, r) => {
     const line = r + 2;
@@ -215,8 +225,10 @@ function importCsv(file, imagesDir) {
     const name = get("name_en");
     const err = (m) => errors.push(`Row ${line} (${name || "no name"}): ${m}`);
     if (!name) return err("English name is empty");
-    if (seen.has(name.toLowerCase())) return err("duplicate English name");
-    seen.add(name.toLowerCase());
+    if (lastRow.get(name.toLowerCase()) !== r) {
+      warnings.push(`Row ${line} (${name}): sent again later — using row ${lastRow.get(name.toLowerCase()) + 2}`);
+      return;
+    }
 
     const p = { name_en: name };
     for (const k of TEXT_KEYS) p[k] = get(k) || null;
@@ -242,23 +254,58 @@ function importCsv(file, imagesDir) {
     for (const [k, suffix] of [["image", ""], ["image2", "-2"]]) {
       const v = get(k);
       if (!v) { p[k] = null; continue; }
+      const drive = v.match(DRIVE_ID);
+      if (drive) { p[`_${k}`] = { driveId: drive[1], base: `${slug(name)}${suffix}` }; continue; }
       if (/^https?:\/\//i.test(v) || v.startsWith("/assets/")) { p[k] = v; continue; }
       if (!imagesDir) { err(`photo "${v}" given but no --images folder`); continue; }
       const src = findFile(imagesDir, v);
       if (!src) { err(`photo "${v}" not found in ${imagesDir}`); continue; }
-      const dest = `${slug(name)}${suffix}${path.extname(src).toLowerCase()}`;
-      p[k] = `${IMG_URL}/${dest}`;
-      p[`_${k}`] = [src, path.join(IMG_DIR, dest)];
+      p[`_${k}`] = { src, base: `${slug(name)}${suffix}` };
     }
     products.push(p);
   });
 
+  // photos uploaded through the Google Form: download them from Drive (folder must be shared by link)
+  for (const p of products) {
+    for (const k of ["image", "image2"]) {
+      const job = p[`_${k}`];
+      if (!job?.driveId) continue;
+      try {
+        job.data = await driveDownload(job.driveId);
+      } catch (e) {
+        errors.push(`${p.name_en}: photo could not be downloaded from Drive (${e.message})`);
+      }
+    }
+  }
+  if (errors.some((e) => e.includes("from Drive")))
+    warnings.push('Drive photos: open the form\'s "File responses" folder in Drive → Share → "Anyone with the link" (Viewer), then run again.');
+
   warnings.forEach((w) => console.log(`! ${w}`));
   if (errors.length) {
     errors.forEach((e) => console.log(`✗ ${e}`));
-    die(`${errors.length} problem(s) — nothing written. Fix the CSV and run again.`);
+    die(`${errors.length} problem(s) — nothing written. Fix the data and run again.`);
   }
-  for (const p of products) for (const k of ["_image", "_image2"]) if (p[k]) { fs.copyFileSync(...p[k]); copied++; }
+
+  const sharp = await import("sharp").then((m) => m.default).catch(() => null);
+  if (!sharp && products.some((p) => p._image || p._image2))
+    console.log("! sharp is not installed: photos are copied at full size (npm i -D sharp to resize them to 1200px webp)");
+  fs.mkdirSync(IMG_DIR, { recursive: true });
+  for (const p of products) {
+    for (const k of ["image", "image2"]) {
+      const job = p[`_${k}`];
+      if (!job) continue;
+      const input = job.data ? job.data.buf : fs.readFileSync(job.src);
+      let ext = job.data ? job.data.ext : path.extname(job.src).toLowerCase();
+      let out = input;
+      if (sharp) {
+        out = await sharp(input).rotate().resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+        ext = ".webp";
+      }
+      fs.writeFileSync(path.join(IMG_DIR, job.base + ext), out);
+      p[k] = `${IMG_URL}/${job.base}${ext}`;
+      copied++;
+    }
+  }
 
   const out = path.join(ROOT, "supabase/import-products.sql");
   fs.writeFileSync(out, [
@@ -275,6 +322,15 @@ function importCsv(file, imagesDir) {
   if (copied) console.log(`✓ ${copied} photos copied → ${path.relative(ROOT, IMG_DIR)} (commit + deploy them before running the SQL)`);
   const noImage = products.filter((p) => !p.image).map((p) => p.name_en);
   if (noImage.length) console.log(`! No main photo in the sheet (fine if it already has one on the site): ${noImage.join(", ")}`);
+}
+
+async function driveDownload(id) {
+  const res = await fetch(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`, { redirect: "follow" });
+  const type = (res.headers.get("content-type") || "").split(";")[0].trim();
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!type.startsWith("image/")) throw new Error("not shared, or not an image");
+  if (!IMAGE_EXT[type]) throw new Error(`${type} is not supported by browsers — ask for JPG or PNG`);
+  return { buf: Buffer.from(await res.arrayBuffer()), ext: IMAGE_EXT[type] };
 }
 
 function findFile(dir, name) {
@@ -294,5 +350,5 @@ function die(msg) {
 const [cmd, file, ...rest] = process.argv.slice(2);
 const imgFlag = rest.indexOf("--images");
 if (cmd === "template") template();
-else if (cmd === "import" && file) importCsv(path.resolve(file), imgFlag >= 0 ? path.resolve(rest[imgFlag + 1]) : null);
+else if (cmd === "import" && file) await importCsv(path.resolve(file), imgFlag >= 0 ? path.resolve(rest[imgFlag + 1]) : null);
 else die("Usage:\n  node scripts/products-csv.mjs template\n  node scripts/products-csv.mjs import <file.csv> [--images <photos folder>]");
