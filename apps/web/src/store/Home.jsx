@@ -7,8 +7,21 @@ import { faqItems } from "../lib/seo";
 import { Caret } from "./Icons";
 import ProductCard from "./ProductCard";
 
-/* Smaller file for phones when the image is one of our bundled banners */
-const mobileSrc = (src) => (/^\/assets\/home\/[\w-]+\.webp$/.test(src) ? src.replace(/\.webp$/, "-sm.webp") : null);
+/* Our bundled banners: real pixel sizes, plus a phone version cropped by hand
+   (public/assets/home/<name>-sm.webp) so every bottle stays in the frame.
+   Banners are shown at the image's own shape, so nothing gets cut off.
+   "-sm-740.webp" is a lighter copy for ordinary phones; sharper screens get "-sm.webp".
+   Images uploaded from the dashboard use 16:9 (desktop) / 4:5 (phone). */
+const BUNDLED = {
+  "/assets/home/hero.webp": { w: 1920, h: 1080, sm: [864, 1080], sm740: true },
+  "/assets/home/men.webp": { w: 1920, h: 1080, sm: [1080, 1080], sm740: true },
+  "/assets/home/women.webp": { w: 1680, h: 944, sm: [755, 944] },
+  "/assets/home/drop.webp": { w: 1088, h: 1456, sm: [900, 1204], sm740: true },
+};
+const phoneSrcSet = (src, known) => {
+  const sm = src.replace(/\.webp$/, "-sm.webp");
+  return known.sm740 ? `${sm.replace(/\.webp$/, "-740.webp")} 740w, ${sm} ${known.sm[0]}w` : sm;
+};
 
 function ImageBanner({ banner, name, priority }) {
   const { lang } = useLang();
@@ -17,16 +30,32 @@ function ImageBanner({ banner, name, priority }) {
   const title = pick(banner.title);
   const subtitle = pick(banner.subtitle);
   const button = pick(banner.button);
-  const small = mobileSrc(banner.image);
+  const known = BUNDLED[banner.image];
+  // tall images sit beside their text on wide screens instead of being stretched across it
+  const split = known && known.h > known.w;
+  const style = known ? { "--ar": `${known.w} / ${known.h}`, "--ar-sm": `${known.sm[0]} / ${known.sm[1]}` } : undefined;
 
   return (
-    <section className={`banner banner--${name} banner--${banner.layout || "center"}`}>
+    <section
+      className={`banner banner--${name} banner--${banner.layout || "center"}${split ? " banner--split" : ""}`}
+      style={style}
+    >
       {banner.image && (
         <picture className="banner__media">
-          {small && <source media="(max-width: 749px)" srcSet={small} />}
+          {known && (
+            <source
+              media="(max-width: 749px)"
+              srcSet={phoneSrcSet(banner.image, known)}
+              sizes="100vw"
+              width={known.sm[0]}
+              height={known.sm[1]}
+            />
+          )}
           <img
             src={banner.image}
             alt=""
+            width={known?.w}
+            height={known?.h}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             decoding="async"

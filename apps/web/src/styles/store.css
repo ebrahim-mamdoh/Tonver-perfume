@@ -697,15 +697,36 @@ html[dir="rtl"] .drawer__inner { right: auto; left: 0; border-left: 0; border-ri
 /* =========================================================
    HOME — image banners + featured collection
    ========================================================= */
+/* Each banner keeps its image's own shape (--ar desktop, --ar-sm phone, set in Home.jsx),
+   so the picture is shown whole instead of being cropped to a fixed height. */
 .banner {
   position: relative; display: flex; overflow: hidden;
-  min-height: 72rem; background: #121212; color: #fff;
+  aspect-ratio: var(--ar, 16 / 9); background: #121212; color: #fff;
 }
-@media (max-width: 749px) { .banner { min-height: 56rem; } }
-.banner--drop { min-height: 0; aspect-ratio: 1088 / 1456; }
-@media (min-width: 750px) { .banner--drop { aspect-ratio: auto; min-height: 0; height: min(203rem, 133vw); } }
+@media (max-width: 749px) { .banner { aspect-ratio: var(--ar-sm, 4 / 5); } }
 .banner__media { position: absolute; inset: 0; }
 .banner__media img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Phones: the text of bottom-aligned banners goes under the photo instead of over the bottles */
+@media (max-width: 749px) {
+  .banner--bottom-left, .banner--bottom-center { flex-direction: column; aspect-ratio: auto; }
+  .banner--bottom-left .banner__media, .banner--bottom-center .banner__media { position: relative; aspect-ratio: var(--ar-sm, 4 / 5); }
+  .banner--bottom-left .banner__media::after, .banner--bottom-center .banner__media::after {
+    background: linear-gradient(to top, #121212, rgba(18, 18, 18, 0) 18%);
+  }
+  .banner--bottom-left .banner__content, .banner--bottom-center .banner__content { padding-top: 2rem; padding-bottom: 4rem; }
+}
+
+/* Tall (portrait) image on wide screens: image and text side by side,
+   so the photo is never blown up past its real size. */
+@media (min-width: 750px) {
+  .banner--split { display: grid; grid-template-columns: minmax(0, 45%) minmax(0, 1fr); aspect-ratio: auto; }
+  .banner--split .banner__media { position: relative; aspect-ratio: var(--ar); }
+  .banner--split .banner__media::after { content: none; }
+  .banner--split .banner__content { align-items: center; justify-content: center; text-align: center; padding: 6rem 4rem; }
+  .banner--split .banner__box { align-items: center; }
+  .banner--split .banner__heading { font-size: clamp(3.6rem, 4vw, 6rem); }
+}
 .banner__media::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) 45%);
@@ -735,6 +756,12 @@ html[dir="rtl"] .drawer__inner { right: auto; left: 0; border-left: 0; border-ri
   transition: box-shadow var(--duration-short) ease, background var(--duration-short) ease, color var(--duration-short) ease;
 }
 .banner__button:hover { box-shadow: 0 0 0 0.2rem #fff; }
+/* hero: headline on one line and set low, on the rocks under the bottles */
+@media (min-width: 750px) {
+  .banner--hero .banner__content { padding-bottom: 3.6rem; }
+  .banner--hero .banner__box { max-width: none; gap: 0.8rem; }
+  .banner--hero .banner__button { margin-top: 0.8rem; }
+}
 .banner--hero .banner__button { background: transparent; color: #fff; }
 .banner--hero .banner__button:hover { background: #fff; color: #121212; }
 

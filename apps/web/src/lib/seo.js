@@ -21,7 +21,7 @@ export const BRAND = {
   descriptionAr: "تونفر علامة عطور مصرية بتقدّم عطور فاخرة وثابتة بتركيز إكستريت وبسعر عادل، في زجاجة مدوّرة مميزة بغطاء خشب طبيعي.",
   logo: "/assets/logo.webp",
   ogImage: "/assets/og/tonver-og.jpg",
-  ogImageAlt: "Tonver Exclusive Perfume — three Tonver perfume bottles with wooden caps at sunset",
+  ogImageAlt: "Tonver – تونفر: three Tonver perfume bottles with wooden caps at sunset — فخامة مُلهِمة، جريئة وخالدة",
   country: "EG",
   currency: "EGP",
 };
