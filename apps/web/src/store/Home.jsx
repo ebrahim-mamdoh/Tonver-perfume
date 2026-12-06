@@ -11,12 +11,14 @@ import ProductCard from "./ProductCard";
    (public/assets/home/<name>-sm.webp) so every bottle stays in the frame.
    Banners are shown at the image's own shape, so nothing gets cut off.
    "-sm-740.webp" is a lighter copy for ordinary phones; sharper screens get "-sm.webp".
+   "wide" is a landscape version for computers when the original is portrait
+   (drop-wide.webp = drop.webp rotated, it's a flat lay), so every banner spans the full width.
    Images uploaded from the dashboard use 16:9 (desktop) / 4:5 (phone). */
 const BUNDLED = {
   "/assets/home/hero.webp": { w: 1920, h: 1080, sm: [864, 1080], sm740: true },
   "/assets/home/men.webp": { w: 1920, h: 1080, sm: [1080, 1080], sm740: true },
   "/assets/home/women.webp": { w: 1680, h: 944, sm: [755, 944] },
-  "/assets/home/drop.webp": { w: 1088, h: 1456, sm: [900, 1204], sm740: true },
+  "/assets/home/drop.webp": { w: 1920, h: 1080, wide: "/assets/home/drop-wide.webp", sm: [900, 1204], sm740: true },
 };
 const phoneSrcSet = (src, known) => {
   const sm = src.replace(/\.webp$/, "-sm.webp");
@@ -31,15 +33,10 @@ function ImageBanner({ banner, name, priority }) {
   const subtitle = pick(banner.subtitle);
   const button = pick(banner.button);
   const known = BUNDLED[banner.image];
-  // tall images sit beside their text on wide screens instead of being stretched across it
-  const split = known && known.h > known.w;
   const style = known ? { "--ar": `${known.w} / ${known.h}`, "--ar-sm": `${known.sm[0]} / ${known.sm[1]}` } : undefined;
 
   return (
-    <section
-      className={`banner banner--${name} banner--${banner.layout || "center"}${split ? " banner--split" : ""}`}
-      style={style}
-    >
+    <section className={`banner banner--${name} banner--${banner.layout || "center"}`} style={style}>
       {banner.image && (
         <picture className="banner__media">
           {known && (
@@ -52,7 +49,7 @@ function ImageBanner({ banner, name, priority }) {
             />
           )}
           <img
-            src={banner.image}
+            src={known?.wide || banner.image}
             alt=""
             width={known?.w}
             height={known?.h}

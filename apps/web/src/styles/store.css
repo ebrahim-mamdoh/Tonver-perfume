@@ -717,16 +717,6 @@ html[dir="rtl"] .drawer__inner { right: auto; left: 0; border-left: 0; border-ri
   .banner--bottom-left .banner__content, .banner--bottom-center .banner__content { padding-top: 2rem; padding-bottom: 4rem; }
 }
 
-/* Tall (portrait) image on wide screens: image and text side by side,
-   so the photo is never blown up past its real size. */
-@media (min-width: 750px) {
-  .banner--split { display: grid; grid-template-columns: minmax(0, 45%) minmax(0, 1fr); aspect-ratio: auto; }
-  .banner--split .banner__media { position: relative; aspect-ratio: var(--ar); }
-  .banner--split .banner__media::after { content: none; }
-  .banner--split .banner__content { align-items: center; justify-content: center; text-align: center; padding: 6rem 4rem; }
-  .banner--split .banner__box { align-items: center; }
-  .banner--split .banner__heading { font-size: clamp(3.6rem, 4vw, 6rem); }
-}
 .banner__media::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) 45%);
