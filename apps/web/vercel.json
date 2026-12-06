@@ -4,11 +4,11 @@
   "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app.html" }],
   "headers": [
     {
-      "source": "/assets/(.*)\.(js|css|woff2|woff)",
+      "source": "/assets/(.*)\\.(js|css|woff2|woff)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/assets/(.*)\.(webp|jpg|jpeg|png|svg|avif)",
+      "source": "/assets/(.*)\\.(webp|jpg|jpeg|png|svg|avif)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }]
     },
     {
